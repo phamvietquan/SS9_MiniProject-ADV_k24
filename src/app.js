@@ -3,6 +3,7 @@
 const { listBooks } = require('./library');
 const { borrowBook } = require('./borrow');
 const { returnLoan } = require('./returns');
+const { listOverdue } = require('./overdue');
 
 const USAGE = [
   'Cách dùng:',
@@ -19,6 +20,7 @@ function run(params) {
   if (command === 'books') return listBooks();
   if (command === 'borrow') return borrowBook(args);
   if (command === 'return') return returnLoan(args);
+  if (command === 'overdue') return listOverdue();
   return { code: 1, errors: USAGE };
 }
 
