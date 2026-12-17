@@ -5,6 +5,7 @@
 - Chạy thử app trên bản sao dữ liệu (hôm nay 18/12/2026, không làm đổi dữ liệu thật): `node scripts/try.js books`
 - Thử nhiều lệnh liên tiếp trên cùng bản sao: `node scripts/try.js borrow S03 BD05 + books`
 - Xem phiếu quá hạn trên bản sao: `node scripts/try.js overdue`
+- Tìm sách theo tên hoặc tác giả không dấu trên bản sao: `node scripts/try.js search mang`
 - Chạy trực tiếp app khi cần: `node src/app.js <lệnh> [tham số]`
 
 ## Cấu trúc thư mục
