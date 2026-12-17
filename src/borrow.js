@@ -1,6 +1,6 @@
 const { readData, writeData } = require('./store');
 const { today, addDays, formatDate } = require('./dates');
-const { normalizeCode } = require('./library');
+const { normalizeCode, availableCopies } = require('./library');
 
 function nextLoanCode(loans) {
   let maxNumber = 0;
@@ -9,6 +9,14 @@ function nextLoanCode(loans) {
     if (num > maxNumber) maxNumber = num;
   }
   return 'PM' + String(maxNumber + 1).padStart(3, '0');
+}
+
+function hasOverdueLoan(readerCode, loans, currentDate) {
+  return loans.some(loan => loan.reader === readerCode && loan.return_date === null && loan.due_date < currentDate);
+}
+
+function activeLoanCount(readerCode, loans) {
+  return loans.filter(loan => loan.reader === readerCode && loan.return_date === null).length;
 }
 
 function borrowBook(args) {
@@ -33,6 +41,18 @@ function borrowBook(args) {
   }
 
   const borrowDate = today();
+  if (hasOverdueLoan(reader.code, loans, borrowDate)) {
+    return { code: 1, errors: [`${reader.code} có sách quá hạn, cần trả trước khi mượn`] };
+  }
+
+  if (activeLoanCount(reader.code, loans) >= 3) {
+    return { code: 1, errors: [`${reader.code} đang mượn 3 cuốn, không mượn thêm được`] };
+  }
+
+  if (availableCopies(book, loans) <= 0) {
+    return { code: 1, errors: [`Sách ${book.code} đã hết bản`] };
+  }
+
   const dueDate = addDays(borrowDate, 14);
   const code = nextLoanCode(loans);
   loans.push({
@@ -51,4 +71,4 @@ function borrowBook(args) {
   };
 }
 
-module.exports = { nextLoanCode, borrowBook };
+module.exports = { nextLoanCode, hasOverdueLoan, activeLoanCount, borrowBook };
